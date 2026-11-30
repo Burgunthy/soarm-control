@@ -7,9 +7,9 @@
   3. --wiggle <ID> 로 특정 모터에 짧은 왕복 동작 테스트 (토크 켜짐 주의)
 
 사용 예:
-  uv run test_so101_motors.py                     # 포트 자동 탐지, 읽기 전용
-  uv run test_so101_motors.py --port /dev/tty.usbmodemXXXX
-  uv run test_so101_motors.py --wiggle 6          # 그리퍼 모터 왕복 테스트
+  uv run python scripts/test_motors.py                     # 포트 자동 탐지, 읽기 전용
+  uv run python scripts/test_motors.py --port /dev/tty.usbmodemXXXX
+  uv run python scripts/test_motors.py --wiggle 6          # 그리퍼 모터 왕복 테스트
 """
 
 import argparse

@@ -9,7 +9,7 @@
   wrist_flex=4    wrist_roll=5     gripper=6
 
 사용 예:
-  uv run set_motor_id.py --port /dev/tty.usbmodem5B901485021 --joint gripper
+  uv run python scripts/set_motor_id.py --port /dev/tty.usbmodemXXXX --joint gripper
 """
 
 import argparse
