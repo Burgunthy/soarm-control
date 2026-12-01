@@ -8,6 +8,7 @@ dependencies = [
     "lerobot[feetech]",
     "numpy",
     "opencv-python",
+    "pyarrow>=26.0.1",
     "pyserial",
 ]
 
