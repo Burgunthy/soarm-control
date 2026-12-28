@@ -1,7 +1,7 @@
 # soarm-control
 
-SO-ARM (SO-101) 실물 하드웨어 브링업·캘리브레이션·안전 제어를 위한 전용 저장소입니다.  
-`robot-gymnasium`의 루트 서브모듈로 연결되며, 시뮬레이션 레포(`antigravity-robotics`)와 독립된 가벼운 `.venv`를 유지합니다.
+SO-ARM (SO-101) **실물 하드웨어 브링업·캘리브레이션·안전 제어** 전용 저장소입니다 (`robot-gymnasium` 루트 서브모듈, PUBLIC).  
+시뮬레이션·데이터셋(`antigravity-robotics`), Isaac/LeIsaac(`lightwheel-robotics`), 정책 학습·이식(`illa-control`, `rua-robotics`)과 역할을 분리해 가벼운 독립 `.venv`를 유지합니다.
 
 ## 구조
 
