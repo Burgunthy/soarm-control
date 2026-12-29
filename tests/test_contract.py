@@ -21,7 +21,7 @@ def test_contract_json_matches_module():
     assert cfg["state_dim"] == C.STATE_DIM
     assert cfg["action_dim"] == C.ACTION_DIM
     assert tuple(cfg["gripper_dims"]) == C.GRIPPER_DIMS
-    assert cfg["default_action_mode"] == C.ACTION_MODE_ABSOLUTE
+    assert cfg["default_action_mode"] == C.DEFAULT_ACTION_MODE == C.ACTION_MODE_DELTA
     assert tuple(cfg["supported_action_modes"]) == C.ACTION_MODES
     assert cfg["fps"] == C.FPS
     assert cfg["sim_fps"] == C.SIM_FPS

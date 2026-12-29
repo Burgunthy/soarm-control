@@ -5,7 +5,7 @@
   "state_dim": 12,
   "action_dim": 12,
   "gripper_dims": [5, 11],
-  "default_action_mode": "absolute_joint",
+  "default_action_mode": "delta_joint",
   "supported_action_modes": ["absolute_joint", "delta_joint"],
   "fps": 30,
   "sim_fps": 60,

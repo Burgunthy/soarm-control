@@ -21,6 +21,7 @@ ARM_DIMS = tuple(d for d in range(ACTION_DIM) if d not in GRIPPER_DIMS)
 ACTION_MODE_ABSOLUTE = "absolute_joint"
 ACTION_MODE_DELTA = "delta_joint"
 ACTION_MODES = (ACTION_MODE_ABSOLUTE, ACTION_MODE_DELTA)
+DEFAULT_ACTION_MODE = ACTION_MODE_DELTA
 
 # ── cameras & timing ─────────────────────────────────────────────────────────────────────────────────────────
 CAMERAS = ("left_top", "left_wrist", "right_wrist")
