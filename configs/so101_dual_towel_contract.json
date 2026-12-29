@@ -1,0 +1,31 @@
+{
+  "robot": "bi_so101_follower",
+  "task_family": "FoldTowel",
+  "task_prompt": "Fold the towel in half",
+  "state_dim": 12,
+  "action_dim": 12,
+  "gripper_dims": [5, 11],
+  "default_action_mode": "absolute_joint",
+  "supported_action_modes": ["absolute_joint", "delta_joint"],
+  "fps": 30,
+  "sim_fps": 60,
+  "budget_seconds": 10.0,
+  "cameras": ["left_top", "left_wrist", "right_wrist"],
+  "image_size_hw": [480, 640],
+  "joint_names": [
+    "left_shoulder_pan",
+    "left_shoulder_lift",
+    "left_elbow_flex",
+    "left_wrist_flex",
+    "left_wrist_roll",
+    "left_gripper",
+    "right_shoulder_pan",
+    "right_shoulder_lift",
+    "right_elbow_flex",
+    "right_wrist_flex",
+    "right_wrist_roll",
+    "right_gripper"
+  ],
+  "variations": ["jitter_small", "jitter_range", "yaw_centered", "combined"],
+  "stages": ["grasp", "lift", "flip", "release", "rest"]
+}

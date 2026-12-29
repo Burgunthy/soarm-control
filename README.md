@@ -7,12 +7,16 @@ SO-ARM (SO-101) **실물 하드웨어 브링업·캘리브레이션·안전 제�
 
 ```text
 soarm-control/
-├── src/soarm_control/     # 실물 제어·안전 래퍼·카메라 유틸 (확장 예정)
+├── src/soarm_control/     # 공용 SO-101 계약(contract.py) + 실물 제어·안전 래퍼
+│   └── contract.py        # 관절/카메라/태스크 상수, absolute↔delta 액션 변환 헬퍼
 ├── scripts/
 │   ├── preflight.py       # 직렬 포트·보정 파일·패키지 읽기 전용 사전 점검 (모터 무구동)
 │   ├── set_motor_id.py    # STS3215 모터 1대씩 ID(1~6) 부여 및 baudrate 검증
 │   └── test_motors.py     # 버스 스캔(ping), 위치/토크 모니터링, --wiggle 테스트
-├── configs/               # 포트 매핑, 카메라 보정, 작업대 높이(z_table) 설정
+├── configs/               # 공용 SO-101 계약 JSON, 포트 매핑, 카메라 보정, z_table
+│   └── so101_dual_towel_contract.json
+├── tests/
+│   └── test_contract.py   # 공용 계약·delta/absolute 변환 단위 테스트
 └── docs/
     └── soarm101_setup.md  # 실물 조립·세팅 가이드
 ```
