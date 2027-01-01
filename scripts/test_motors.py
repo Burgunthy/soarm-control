@@ -16,7 +16,9 @@ import argparse
 import glob
 import sys
 import time
+from collections import Counter
 
+import serial
 from lerobot.motors import Motor, MotorNormMode, SerialMotorsBus
 
 # 스캔 대상 ID 범위. SO-101은 1~6을 사용.
@@ -40,6 +42,43 @@ def autodetect_port() -> str:
     return candidates[int(choice)]
 
 
+def raw_ack_scan(port: str, ids: range = SCAN_IDS, tries: int = 8) -> dict[int, bytes]:
+    """rustypot ping을 통과하지 못하는 ACK 펌웨어 모터를 raw 프로토콜로 탐지한다.
+
+    lerobot 번들 펌웨어가 아닌 STS3215 변종(ACK 응답)은 lerobot ping에서
+    '응답 없음'으로 보이므로, lerobot 버스를 열기 전에 포트를 직접 스캔한다.
+    반환: {id: 첫 ACK 프레임}
+    """
+    def cksum(*bs: int) -> int:
+        return (~(sum(bs))) & 0xFF
+
+    found: dict[int, bytes] = {}
+    ser = serial.Serial(port, baudrate=1_000_000, timeout=0.02)
+    try:
+        for mid in ids:
+            packet = bytes([0xFF, 0xFF, mid, 0x02, 0x01, cksum(mid, 2, 1)])
+            hits: Counter = Counter()
+            for _ in range(tries):
+                ser.reset_input_buffer()
+                ser.write(packet)
+                time.sleep(0.02)
+                buf = ser.read(64)
+                i = 0
+                while i < len(buf) - 5:
+                    if buf[i] == 0xFF and buf[i + 1] == 0xFF:
+                        ln = buf[i + 3]
+                        end = i + 4 + ln
+                        if end <= len(buf) and cksum(*buf[i + 2 : end]) == 0 and ln == 2:
+                            hits[buf[i + 4]] += 1
+                            if mid not in found:
+                                found[mid] = bytes(buf[i:end])
+                            break
+                    i += 1
+        return found
+    finally:
+        ser.close()
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--port", help="시리얼 포트 (기본: 자동 탐지)")
@@ -48,6 +87,11 @@ def main() -> None:
 
     port = args.port or autodetect_port()
     print(f"포트: {port}")
+
+    # lerobot이 못 보는 ACK 펌웨어 모터를 먼저 raw로 탐지 (버스가 포트를 쓰기 전에 실행)
+    ack_motors = raw_ack_scan(port)
+    if ack_motors:
+        print(f"raw 스캔: ACK 펌웨어 모터 {sorted(ack_motors)} 감지 — lerobot으로 읽기 불가, ID 부여는 set_motor_id_raw.py 참고")
 
     # ping 스캔용이라 모델은 sts3215로 가정하고 ID별 더미 이름을 등록한다.
     bus = SerialMotorsBus(
@@ -60,6 +104,9 @@ def main() -> None:
         found = {}
         print("\n[1] 모터 스캔 (ping)")
         for i in SCAN_IDS:
+            if i in ack_motors:
+                print(f"  ID {i:2d}: OK (ACK 펌웨어, raw)")
+                continue
             model = bus.ping(f"id_{i}")
             status = "OK (STS3215)" if model == STS3215_MODEL else (f"응답함 (model={model})" if model else "응답 없음")
             print(f"  ID {i:2d}: {status}")
@@ -67,12 +114,16 @@ def main() -> None:
                 found[i] = f"id_{i}"
 
         if not found:
+            if ack_motors:
+                print(f"\nlerobot으로 읽을 수 있는 모터가 없습니다 (ACK 펌웨어 {len(ack_motors)}대는 raw로만 접근 가능).")
+                return
             print("\n응답하는 모터가 없습니다. 전원/케이블/통신 배선을 확인하세요.")
             print("힌트: 새 모터는 ID가 모두 1이라 한 대만 달아야 보입니다 (lerobot-setup-motors 참고).")
             return
 
         # --- 2. 현재 위치 읽기 ---
-        print(f"\n[2] 현재 위치 읽기 ({len(found)}개 모터)")
+        note = f" (ACK 펌웨어 {len(ack_motors)}대는 raw 전용이라 제외)" if ack_motors else ""
+        print(f"\n[2] 현재 위치 읽기 ({len(found)}개 모터){note}")
         for i, name in found.items():
             pos = bus.read("Present_Position", name, normalize=False)
             torque = bus.read("Torque_Enable", name, normalize=False)
